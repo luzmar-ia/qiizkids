@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme.dart';
-import '../../widgets/clay_card.dart';
 import '../../widgets/avatar_pato.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_state.dart';
@@ -58,106 +57,122 @@ class _TiendaTabState extends State<TiendaTab>
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Consumer<AppState>(
             builder: (context, state, child) {
-              Color cardBg = const Color(0xFFE8F5E9);
-              final fondo = state.currentAlumno?.fondoActivo;
-              if (fondo == '🌲') {
-                cardBg = Colors.green.shade200;
-              } else if (fondo == '🚀') {
-                cardBg = Colors.indigo.shade300;
-              } else if (fondo == '🏙️') {
-                cardBg = Colors.blueGrey.shade200;
-              } else if (fondo == '🌊') {
-                cardBg = Colors.cyan.shade200;
-              }
-              
-              return ClayCard(
-                color: cardBg,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: QKColors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: QKShadow.card,
-                      ),
-                      child: Text(
-                        "Closet de Cuack",
-                        style: GoogleFonts.nunito(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          color: QKColors.brown,
+              final fondo = state.currentAlumno?.fondoActivo ?? '🌲';
+              return Container(
+                height: 230,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: QKShadow.card,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Stack(
+                    children: [
+                      // Fondo ilustrado
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _DressingRoomBackgroundPainter(fondo: fondo),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const AvatarPato(size: 80),
-                    const SizedBox(width: 16),
-                    ClayCard(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      child: Text(
-                        _selectedOutfit >= 0
-                            ? '¡Me veo increíble! 😎'
-                            : '¡Quiero verme\ncomo un héroe\nhoy!',
-                        style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: QKColors.brown,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _TiendaButton(
-                        label: 'Reiniciar Look',
-                        color: QKColors.creamDark,
-                        textColor: QKColors.brownLight,
-                        onTap: () {
-                          context.read<AppState>().resetLook();
-                          setState(() => _selectedOutfit = -1);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _TiendaButton(
-                        label: 'Guardar Atuendo',
-                        color: QKColors.mintDark,
-                        textColor: QKColors.white,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('¡Outfit guardado! 🎉',
-                                  style: GoogleFonts.nunito()),
-                              backgroundColor: QKColors.mint,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
+                      // Contenido sobre el fondo
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Etiqueta superior izquierda
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: QKColors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: QKShadow.card,
+                              ),
+                              child: Text(
+                                "Closet de Cuack",
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                  color: QKColors.brown,
+                                ),
+                              ),
                             ),
-                          );
-                        },
+                            const Spacer(),
+                            // Pato y bocadillo de diálogo alineados
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // Pato grande flotante y sin fondo/bordes
+                                const AvatarPato(size: 110, transparentBg: true),
+                                const SizedBox(width: 8),
+                                // Bocadillo de diálogo
+                                CustomPaint(
+                                  painter: _BubbleSpeechPainter(),
+                                  child: Container(
+                                    margin: const EdgeInsets.only(left: 12),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 10),
+                                    child: Text(
+                                      _selectedOutfit >= 0
+                                          ? '¡Me veo increíble! 😎'
+                                          : '¡Quiero verme\ncomo un héroe\nhoy!',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.nunito(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: QKColors.brown,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // Botones inferiores
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _TiendaButton(
+                                    label: 'Reiniciar Look',
+                                    color: QKColors.creamDark,
+                                    textColor: QKColors.brownLight,
+                                    onTap: () {
+                                      context.read<AppState>().resetLook();
+                                      setState(() => _selectedOutfit = -1);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _TiendaButton(
+                                    label: 'Guardar Atuendo',
+                                    color: QKColors.mintDark,
+                                    textColor: QKColors.white,
+                                    onTap: () {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('¡Outfit guardado! 🎉',
+                                              style: GoogleFonts.nunito()),
+                                          backgroundColor: QKColors.mint,
+                                          behavior: SnackBarBehavior.floating,
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          );
+              );
             },
           ),
         ),
@@ -468,3 +483,398 @@ class _ShopItem {
     required this.unlocked,
   });
 }
+
+class _BubbleSpeechPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Rect.fromLTWH(12, 0, size.width - 12, size.height),
+          const Radius.circular(18)))
+      ..moveTo(12, size.height * 0.5 - 8)
+      ..lineTo(0, size.height * 0.5)
+      ..lineTo(12, size.height * 0.5 + 8)
+      ..close();
+
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.1), 4, true);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DressingRoomBackgroundPainter extends CustomPainter {
+  final String fondo;
+  _DressingRoomBackgroundPainter({required this.fondo});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    switch (fondo) {
+      case '🌲':
+        _paintForest(canvas, size);
+        break;
+      case '🚀':
+        _paintSpace(canvas, size);
+        break;
+      case '🏙️':
+        _paintCity(canvas, size);
+        break;
+      case '🌊':
+        _paintOcean(canvas, size);
+        break;
+      default:
+        _paintDefault(canvas, size);
+    }
+  }
+
+  void _paintForest(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Cielo degradado (celeste suave a verde menta muy claro)
+    final skyRect = Rect.fromLTWH(0, 0, w, h);
+    final skyPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFE0F7FA), Color(0xFFE8F5E9)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(skyRect);
+    canvas.drawRect(skyRect, skyPaint);
+
+    // Nubes
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.6);
+    _drawCloud(canvas, w * 0.25, h * 0.25, 20, cloudPaint);
+    _drawCloud(canvas, w * 0.70, h * 0.20, 24, cloudPaint);
+
+    // Colina trasera (verde medio suave)
+    final hillBackPath = Path()
+      ..moveTo(0, h * 0.85)
+      ..quadraticBezierTo(w * 0.35, h * 0.60, w * 0.75, h * 0.75)
+      ..quadraticBezierTo(w * 0.9, h * 0.8, w, h * 0.72)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+        hillBackPath, Paint()..color = const Color(0xFF81C784).withValues(alpha: 0.7));
+
+    // Pinos de fondo en la colina trasera
+    _drawSimplePineSilhouettes(canvas, w * 0.15, h * 0.68, 14, 30);
+    _drawSimplePineSilhouettes(canvas, w * 0.30, h * 0.66, 11, 24);
+    _drawSimplePineSilhouettes(canvas, w * 0.50, h * 0.67, 13, 28);
+    _drawSimplePineSilhouettes(canvas, w * 0.65, h * 0.72, 10, 22);
+    _drawSimplePineSilhouettes(canvas, w * 0.80, h * 0.76, 12, 26);
+
+    // Colina frontal (donde se para el pato)
+    final hillFrontPath = Path()
+      ..moveTo(0, h * 0.92)
+      ..quadraticBezierTo(w * 0.45, h * 0.74, w * 0.80, h * 0.82)
+      ..quadraticBezierTo(w * 0.92, h * 0.84, w, h * 0.78)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(hillFrontPath, Paint()..color = const Color(0xFFA5D6A7));
+
+    // Pinos de primer plano (izquierda)
+    _drawDetailedPine(canvas, w * 0.06, h * 0.75, 25, 60);
+    _drawDetailedPine(canvas, w * 0.14, h * 0.80, 18, 45);
+    _drawDetailedPine(canvas, w * 0.03, h * 0.85, 20, 50);
+
+    // Pinos de primer plano (derecha)
+    _drawDetailedPine(canvas, w * 0.93, h * 0.74, 26, 62);
+    _drawDetailedPine(canvas, w * 0.86, h * 0.80, 19, 48);
+    _drawDetailedPine(canvas, w * 0.97, h * 0.84, 22, 52);
+  }
+
+  void _paintSpace(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Fondo degradado cósmico
+    final bgRect = Rect.fromLTWH(0, 0, w, h);
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(bgRect);
+    canvas.drawRect(bgRect, bgPaint);
+
+    // Estrellas
+    final starPaint = Paint()..color = Colors.white.withValues(alpha: 0.8);
+    final randomStars = [
+      Offset(w * 0.1, h * 0.15),
+      Offset(w * 0.2, h * 0.35),
+      Offset(w * 0.4, h * 0.10),
+      Offset(w * 0.6, h * 0.25),
+      Offset(w * 0.8, h * 0.15),
+      Offset(w * 0.9, h * 0.40),
+      Offset(w * 0.15, h * 0.60),
+      Offset(w * 0.85, h * 0.55),
+    ];
+    for (var pos in randomStars) {
+      canvas.drawCircle(pos, 1.5, starPaint);
+    }
+    // Estrellas grandes que brillan
+    _drawGlintStar(canvas, w * 0.3, h * 0.25, 8);
+    _drawGlintStar(canvas, w * 0.75, h * 0.12, 10);
+
+    // Planeta con anillo
+    _drawPlanetWithRing(canvas, w * 0.85, h * 0.35, 20);
+
+    // Superficie lunar abajo
+    final moonPath = Path()
+      ..moveTo(0, h * 0.85)
+      ..quadraticBezierTo(w * 0.3, h * 0.75, w * 0.6, h * 0.82)
+      ..quadraticBezierTo(w * 0.8, h * 0.85, w, h * 0.78)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(moonPath, Paint()..color = const Color(0xFF90A4AE));
+
+    // Cráteres lunares
+    final craterPaint = Paint()..color = const Color(0xFF78909C);
+    canvas.drawCircle(Offset(w * 0.15, h * 0.88), 12, craterPaint);
+    canvas.drawCircle(Offset(w * 0.22, h * 0.92), 6, craterPaint);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.90), 8, craterPaint);
+    canvas.drawCircle(Offset(w * 0.75, h * 0.88), 10, craterPaint);
+  }
+
+  void _paintCity(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Degradado atardecer
+    final bgRect = Rect.fromLTWH(0, 0, w, h);
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFE100FF), Color(0xFF7F00FF)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(bgRect);
+    canvas.drawRect(bgRect, bgPaint);
+
+    // Sol atardecer
+    final sunPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFEB3B), Color(0x00FF8F00)],
+      ).createShader(Rect.fromCircle(center: Offset(w * 0.5, h * 0.5), radius: 60));
+    canvas.drawCircle(Offset(w * 0.5, h * 0.5), 60, sunPaint);
+
+    // Siluetas de edificios (capa lejana)
+    final buildPaintFar = Paint()..color = const Color(0xFF4A148C).withValues(alpha: 0.6);
+    canvas.drawRect(Rect.fromLTWH(w * 0.08, h * 0.40, w * 0.12, h * 0.6), buildPaintFar);
+    canvas.drawRect(Rect.fromLTWH(w * 0.25, h * 0.35, w * 0.15, h * 0.65), buildPaintFar);
+    canvas.drawRect(Rect.fromLTWH(w * 0.55, h * 0.45, w * 0.12, h * 0.55), buildPaintFar);
+    canvas.drawRect(Rect.fromLTWH(w * 0.75, h * 0.38, w * 0.14, h * 0.62), buildPaintFar);
+
+    // Siluetas de edificios (capa cercana)
+    final buildPaintClose = Paint()..color = const Color(0xFF311B92);
+    canvas.drawRect(Rect.fromLTWH(0, h * 0.50, w * 0.10, h * 0.5), buildPaintClose);
+    canvas.drawRect(Rect.fromLTWH(w * 0.15, h * 0.48, w * 0.14, h * 0.52), buildPaintClose);
+    canvas.drawRect(Rect.fromLTWH(w * 0.40, h * 0.55, w * 0.18, h * 0.45), buildPaintClose);
+    canvas.drawRect(Rect.fromLTWH(w * 0.65, h * 0.50, w * 0.12, h * 0.5), buildPaintClose);
+    canvas.drawRect(Rect.fromLTWH(w * 0.84, h * 0.46, w * 0.16, h * 0.54), buildPaintClose);
+
+    // Ventanitas con luces encendidas
+    final windowPaint = Paint()..color = const Color(0xFFFFEB3B).withValues(alpha: 0.9);
+    final winWidth = w * 0.015;
+    final winHeight = h * 0.02;
+
+    for (var xOffset in [w * 0.18, w * 0.23, w * 0.44, w * 0.51, w * 0.88, w * 0.93]) {
+      for (double y = h * 0.60; y < h * 0.90; y += h * 0.08) {
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromLTWH(xOffset, y, winWidth, winHeight),
+                const Radius.circular(2)),
+            windowPaint);
+      }
+    }
+
+    // Suelo de la calle
+    canvas.drawRect(Rect.fromLTWH(0, h * 0.90, w, h * 0.10),
+        Paint()..color = const Color(0xFF1A0C2E));
+  }
+
+  void _paintOcean(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Degradado submarino
+    final bgRect = Rect.fromLTWH(0, 0, w, h);
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF00E5FF), Color(0xFF006064)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(bgRect);
+    canvas.drawRect(bgRect, bgPaint);
+
+    // Rayos de luz que entran desde arriba
+    final lightPath = Path()
+      ..moveTo(w * 0.2, 0)
+      ..lineTo(w * 0.4, h)
+      ..lineTo(w * 0.6, h)
+      ..lineTo(w * 0.4, 0)
+      ..close();
+    canvas.drawPath(
+        lightPath,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [Colors.white.withValues(alpha: 0.25), Colors.transparent],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(Rect.fromLTWH(w * 0.2, 0, w * 0.4, h)));
+
+    // Burbujas
+    final bubblePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawCircle(Offset(w * 0.15, h * 0.40), 10, bubblePaint);
+    canvas.drawCircle(Offset(w * 0.20, h * 0.25), 6, bubblePaint);
+    canvas.drawCircle(Offset(w * 0.78, h * 0.35), 8, bubblePaint);
+    canvas.drawCircle(Offset(w * 0.82, h * 0.50), 12, bubblePaint);
+
+    // Algas en primer plano (izquierda y derecha)
+    _drawKelp(canvas, w * 0.08, h * 0.95, 20, 90, const Color(0xFF004D40));
+    _drawKelp(canvas, w * 0.92, h * 0.95, 18, 80, const Color(0xFF00796B));
+
+    // Suelo marino de arena
+    final sandPath = Path()
+      ..moveTo(0, h * 0.90)
+      ..quadraticBezierTo(w * 0.3, h * 0.84, w * 0.6, h * 0.92)
+      ..quadraticBezierTo(w * 0.8, h * 0.94, w, h * 0.88)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(sandPath, Paint()..color = const Color(0xFFFFD54F));
+  }
+
+  void _paintDefault(Canvas canvas, Size size) {
+    // Degradado alegre por defecto
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(
+            colors: [Color(0xFFFFD54F), Color(0xFFFF8F00)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ).createShader(rect));
+  }
+
+  // Métodos auxiliares de dibujo
+  void _drawCloud(Canvas canvas, double x, double y, double size, Paint paint) {
+    canvas.drawCircle(Offset(x, y), size, paint);
+    canvas.drawCircle(Offset(x - size * 0.6, y + size * 0.2), size * 0.7, paint);
+    canvas.drawCircle(Offset(x + size * 0.6, y + size * 0.2), size * 0.7, paint);
+    canvas.drawRect(
+        Rect.fromLTRB(x - size * 0.6, y, x + size * 0.6, y + size * 0.9), paint);
+  }
+
+  void _drawSimplePineSilhouettes(
+      Canvas canvas, double x, double y, double w, double h) {
+    final pinePaint = Paint()
+      ..color = const Color(0xFF388E3C).withValues(alpha: 0.4);
+    final path = Path()
+      ..moveTo(x, y - h)
+      ..lineTo(x - w * 0.5, y - h * 0.4)
+      ..lineTo(x - w * 0.25, y - h * 0.4)
+      ..lineTo(x - w * 0.7, y)
+      ..lineTo(x + w * 0.7, y)
+      ..lineTo(x + w * 0.25, y - h * 0.4)
+      ..lineTo(x + w * 0.5, y - h * 0.4)
+      ..close();
+    canvas.drawPath(path, pinePaint);
+  }
+
+  void _drawDetailedPine(
+      Canvas canvas, double x, double y, double w, double h) {
+    // Tronco
+    final trunkWidth = w * 0.22;
+    final trunkHeight = h * 0.25;
+    final trunkRect = Rect.fromLTWH(
+        x - trunkWidth / 2, y - trunkHeight, trunkWidth, trunkHeight);
+    canvas.drawRect(trunkRect, Paint()..color = const Color(0xFF5D4037));
+
+    // Copas (tres niveles de triángulos)
+    final leafPaint1 = Paint()..color = const Color(0xFF1B5E20);
+    final leafPaint2 = Paint()..color = const Color(0xFF2E7D32);
+    final leafPaint3 = Paint()..color = const Color(0xFF388E3C);
+
+    // Nivel inferior
+    final p1 = Path()
+      ..moveTo(x, y - h * 0.8)
+      ..lineTo(x - w * 0.5, y - h * 0.2)
+      ..lineTo(x + w * 0.5, y - h * 0.2)
+      ..close();
+    canvas.drawPath(p1, leafPaint1);
+
+    // Nivel medio
+    final p2 = Path()
+      ..moveTo(x, y - h * 1.1)
+      ..lineTo(x - w * 0.4, y - h * 0.4)
+      ..lineTo(x + w * 0.4, y - h * 0.4)
+      ..close();
+    canvas.drawPath(p2, leafPaint2);
+
+    // Nivel superior
+    final p3 = Path()
+      ..moveTo(x, y - h * 1.35)
+      ..lineTo(x - w * 0.3, y - h * 0.6)
+      ..lineTo(x + w * 0.3, y - h * 0.6)
+      ..close();
+    canvas.drawPath(p3, leafPaint3);
+  }
+
+  void _drawGlintStar(Canvas canvas, double x, double y, double size) {
+    final paint = Paint()..color = Colors.white;
+    final path = Path()
+      ..moveTo(x, y - size)
+      ..quadraticBezierTo(x, y, x + size, y)
+      ..quadraticBezierTo(x, y, x, y + size)
+      ..quadraticBezierTo(x, y, x - size, y)
+      ..quadraticBezierTo(x, y, x, y - size)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _drawPlanetWithRing(Canvas canvas, double x, double y, double r) {
+    final pPaint = Paint()..color = const Color(0xFFFFCC80);
+    final rPaint = Paint()
+      ..color = const Color(0xFFFFB74D).withValues(alpha: 0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
+
+    canvas.drawCircle(Offset(x, y), r, pPaint);
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: r * 2.8, height: r * 0.6),
+        rPaint);
+  }
+
+  void _drawKelp(
+      Canvas canvas, double x, double y, double w, double h, Color color) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    path.moveTo(x - w * 0.2, y);
+    // Curva ondulada hacia arriba
+    path.cubicTo(x - w * 0.8, y - h * 0.3, x + w * 0.8, y - h * 0.6, x, y - h);
+    path.cubicTo(
+        x + w * 0.6, y - h * 0.7, x - w * 0.4, y - h * 0.2, x + w * 0.2, y);
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DressingRoomBackgroundPainter oldDelegate) =>
+      oldDelegate.fondo != fondo;
+}
+

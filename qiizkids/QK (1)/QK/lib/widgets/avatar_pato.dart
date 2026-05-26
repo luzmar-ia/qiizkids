@@ -7,12 +7,34 @@ import 'dart:math' as math;
 class AvatarPato extends StatelessWidget {
   final double size;
   final bool customAvatar;
-  const AvatarPato({super.key, this.size = 80, this.customAvatar = false});
+  final bool transparentBg;
+  const AvatarPato({
+    super.key,
+    this.size = 80,
+    this.customAvatar = false,
+    this.transparentBg = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final alumno = customAvatar ? null : state.currentAlumno;
+
+    if (transparentBg) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          size: Size(size, size),
+          painter: _DuckPainter(
+            fondo: null, // No pintamos fondo en el painter si es transparente
+            ropa: alumno?.ropaActiva,
+            isCustom: customAvatar,
+            transparent: true,
+          ),
+        ),
+      );
+    }
 
     return Container(
       width: size,
@@ -35,6 +57,7 @@ class AvatarPato extends StatelessWidget {
             fondo: alumno?.fondoActivo,
             ropa: alumno?.ropaActiva,
             isCustom: customAvatar,
+            transparent: false,
           ),
         ),
       ),
@@ -46,12 +69,15 @@ class _DuckPainter extends CustomPainter {
   final String? fondo;
   final String? ropa;
   final bool isCustom;
-  _DuckPainter({this.fondo, this.ropa, this.isCustom = false});
+  final bool transparent;
+  _DuckPainter({this.fondo, this.ropa, this.isCustom = false, this.transparent = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    _paintBg(canvas, s);
+    if (!transparent) {
+      _paintBg(canvas, s);
+    }
     if (ropa == '🦸') _paintCape(canvas, s); // cape behind duck
     _paintDuck(canvas, s);
     if (ropa != null && ropa != '🦸') _paintAccessory(canvas, s);
