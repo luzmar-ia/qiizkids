@@ -118,15 +118,206 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
 
+  // Widget reutilizable: el formulario de login
+  Widget _buildLoginForm() {
+    return Container(
+      decoration: BoxDecoration(
+        color: QKColors.white,
+        borderRadius: BorderRadius.circular(QKRadius.card),
+        boxShadow: QKShadow.card,
+      ),
+      padding: const EdgeInsets.all(24),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Text('QuizKidz',
+                style: GoogleFonts.nunito(fontSize: 28, fontWeight: FontWeight.w800, color: QKColors.brown)),
+            ),
+            Center(
+              child: Text('Inicia sesión en tu aventura',
+                style: GoogleFonts.nunito(fontSize: 14, color: QKColors.brownLight)),
+            ),
+            const SizedBox(height: 20),
+            Text('Matrícula o ID Docente',
+              style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: QKColors.brown, fontSize: 14)),
+            const SizedBox(height: 6),
+            TextFormField(
+              controller: _matriculaCtrl,
+              style: GoogleFonts.nunito(color: QKColors.brown),
+              onChanged: (v) => setState((){}),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.badge_rounded, color: QKColors.brownLight),
+                hintText: 'Ej. KIDZ-2024 o PROF-001',
+                hintStyle: GoogleFonts.nunito(color: QKColors.brownLight),
+              ),
+              validator: (v) => v == null || v.isEmpty ? 'Campo requerido' : null,
+            ),
+            if (_matriculaCtrl.text.trim().toUpperCase().startsWith('PROF') ||
+                _matriculaCtrl.text.trim().toUpperCase().startsWith('KIDZ')) ...[
+              const SizedBox(height: 8),
+              Text(
+                _matriculaCtrl.text.trim().toUpperCase().startsWith('PROF')
+                    ? 'Identificado como: 🧑‍🏫 MAESTRO'
+                    : 'Identificado como: 🎒 ALUMNO',
+                style: GoogleFonts.nunito(color: QKColors.mintDark, fontWeight: FontWeight.w800, fontSize: 13),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text('Contraseña',
+              style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: QKColors.brown, fontSize: 14)),
+            const SizedBox(height: 6),
+            TextFormField(
+              controller: _passCtrl,
+              obscureText: !_showPass,
+              style: GoogleFonts.nunito(color: QKColors.brown),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.lock_rounded, color: QKColors.brownLight),
+                suffixIcon: IconButton(
+                  icon: Icon(_showPass ? Icons.visibility_off : Icons.visibility, color: QKColors.brownLight),
+                  onPressed: () => setState(() => _showPass = !_showPass),
+                ),
+                hintText: '••••••••',
+                hintStyle: GoogleFonts.nunito(color: QKColors.brownLight),
+              ),
+              validator: (v) => v == null || v.length < 4 ? 'Mínimo 4 caracteres' : null,
+            ),
+            const SizedBox(height: 24),
+            _loading
+                ? const Center(child: CircularProgressIndicator(color: QKColors.mint))
+                : ClayButton(label: '🚀  ¡Vamos a Empezar!', onPressed: _login),
+            const SizedBox(height: 16),
+            Center(
+              child: TextButton(
+                onPressed: () {},
+                child: Text('¿Olvidaste tu contraseña?',
+                  style: GoogleFonts.nunito(color: QKColors.brownLight, fontSize: 13)),
+              ),
+            ),
+            Row(children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('O ÚNETE AHORA',
+                  style: GoogleFonts.nunito(color: QKColors.brownLight, fontSize: 11, letterSpacing: 0.8)),
+              ),
+              const Expanded(child: Divider()),
+            ]),
+            const SizedBox(height: 12),
+            _RegisterButton(onTap: () {}),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.of(context).size.width > 650;
+
+    if (isWide) {
+      // ── Desktop: Panel izquierdo (branding) + Panel derecho (form) ──
+      return Scaffold(
+        backgroundColor: const Color(0xFFF5F0E8),
+        body: Row(
+          children: [
+            // Panel izquierdo: Branding
+            Expanded(
+              child: Container(
+                color: const Color(0xFFF0ECE0),
+                child: Stack(
+                  children: [
+                    // Iconos decorativos flotantes
+                    const Positioned(top: 80, left: 60,
+                      child: Opacity(opacity: 0.18, child: Icon(Icons.school_rounded, size: 72, color: QKColors.brown))),
+                    const Positioned(top: 160, right: 50,
+                      child: Opacity(opacity: 0.15, child: Icon(Icons.rocket_launch_rounded, size: 56, color: QKColors.brown))),
+                    const Positioned(bottom: 160, left: 50,
+                      child: Opacity(opacity: 0.15, child: Icon(Icons.lightbulb_rounded, size: 60, color: QKColors.brown))),
+                    const Positioned(bottom: 80, right: 60,
+                      child: Opacity(opacity: 0.15, child: Icon(Icons.palette_rounded, size: 56, color: QKColors.brown))),
+                    // Contenido central
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(48),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Mascota con burbuja
+                            Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.center,
+                              children: [
+                                const AvatarPato(size: 180, customAvatar: true),
+                                Positioned(
+                                  top: -10, right: -60,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: QKColors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: QKShadow.card,
+                                    ),
+                                    child: Text('¡Hola, amigo!',
+                                      style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: QKColors.brown)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 32),
+                            Text('¡Bienvenido a\nQuizKidz!',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.nunito(
+                                fontSize: 36, fontWeight: FontWeight.w900, color: QKColors.mintDark, height: 1.2)),
+                            const SizedBox(height: 12),
+                            Text('Aprender es divertido con Sir Quack.\n¿Estás listo para tu próxima misión?',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.nunito(fontSize: 15, color: QKColors.brownLight, height: 1.5)),
+                            const SizedBox(height: 28),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                              decoration: BoxDecoration(
+                                color: QKColors.mint,
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: QKShadow.button,
+                              ),
+                              child: Text('🚀 ¡COMENZAR!',
+                                style: GoogleFonts.nunito(
+                                  color: QKColors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Panel derecho: Formulario de login
+            Container(
+              width: 420,
+              color: const Color(0xFFF5F0E8),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(32),
+                  child: _buildLoginForm(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // ── Móvil: layout vertical original ─────────────────────────────
     return ResponsiveWrapper(
       backgroundColor: const Color(0xFFF5F0E8),
       child: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // ── Mascot header ──────────────────────────────────────────
               const SizedBox(height: 16),
               SizedBox(
                 height: 150,
@@ -134,16 +325,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    const Positioned(
-                      bottom: 0,
-                      child: AvatarPato(size: 120, customAvatar: true),
-                    ),
+                    const Positioned(bottom: 0, child: AvatarPato(size: 120, customAvatar: true)),
                     Positioned(
-                      top: 0,
-                      right: 40,
+                      top: 0, right: 40,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: QKColors.brown,
                           borderRadius: const BorderRadius.only(
@@ -152,183 +338,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             bottomRight: Radius.circular(12),
                           ),
                         ),
-                        child: Text(
-                          '¡Hola! Soy Mr Quack',
-                          style: GoogleFonts.nunito(
-                            color: QKColors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11,
-                          ),
-                        ),
+                        child: Text('¡Hola! Soy Mr Quack',
+                          style: GoogleFonts.nunito(color: QKColors.white, fontWeight: FontWeight.w700, fontSize: 11)),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
-
-              // ── Login Card ────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: QKColors.white,
-                    borderRadius: BorderRadius.circular(QKRadius.card),
-                    boxShadow: QKShadow.card,
-                  ),
-                  padding: const EdgeInsets.all(24),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Title
-                        Center(
-                          child: Text(
-                            'QuizKidz',
-                            style: GoogleFonts.nunito(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: QKColors.brown,
-                            ),
-                          ),
-                        ),
-                        Center(
-                          child: Text(
-                            'Inicia sesión en tu aventura',
-                            style: GoogleFonts.nunito(
-                              fontSize: 14,
-                              color: QKColors.brownLight,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // ── Matrícula ──────────────────────────────────
-                        Text(
-                          'Matrícula o ID Docente',
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w700,
-                            color: QKColors.brown,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _matriculaCtrl,
-                          style: GoogleFonts.nunito(color: QKColors.brown),
-                          onChanged: (v) => setState((){}),
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.badge_rounded,
-                                color: QKColors.brownLight),
-                            hintText: 'Ej. KIDZ-2024 o PROF-001',
-                            hintStyle:
-                                GoogleFonts.nunito(color: QKColors.brownLight),
-                          ),
-                          validator: (v) => v == null || v.isEmpty
-                              ? 'Campo requerido'
-                              : null,
-                        ),
-                        if (_matriculaCtrl.text.trim().toUpperCase().startsWith('PROF') || _matriculaCtrl.text.trim().toUpperCase().startsWith('KIDZ')) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _matriculaCtrl.text.trim().toUpperCase().startsWith('PROF')
-                                ? 'Identificado como: 🧑‍🏫 MAESTRO'
-                                : 'Identificado como: 🎒 ALUMNO',
-                            style: GoogleFonts.nunito(
-                              color: QKColors.mintDark,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 16),
-
-                        // ── Contraseña ─────────────────────────────────
-                        Text(
-                          'Contraseña',
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w700,
-                            color: QKColors.brown,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _passCtrl,
-                          obscureText: !_showPass,
-                          style: GoogleFonts.nunito(color: QKColors.brown),
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.lock_rounded,
-                                color: QKColors.brownLight),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _showPass
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: QKColors.brownLight,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _showPass = !_showPass),
-                            ),
-                            hintText: '••••••••',
-                            hintStyle:
-                                GoogleFonts.nunito(color: QKColors.brownLight),
-                          ),
-                          validator: (v) => v == null || v.length < 4
-                              ? 'Mínimo 4 caracteres'
-                              : null,
-                        ),
-                        const SizedBox(height: 24),
-
-                        // ── CTA ────────────────────────────────────────
-                        _loading
-                            ? const Center(
-                                child: CircularProgressIndicator(
-                                    color: QKColors.mint))
-                            : ClayButton(
-                                label: '🚀  ¡Vamos a Empezar!',
-                                onPressed: _login,
-                              ),
-                        const SizedBox(height: 16),
-
-                        // ── Forgot + Register ──────────────────────────
-                        Center(
-                          child: TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              '¿Olvidaste tu contraseña?',
-                              style: GoogleFonts.nunito(
-                                color: QKColors.brownLight,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            const Expanded(child: Divider()),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text(
-                                'O ÚNETE AHORA',
-                                style: GoogleFonts.nunito(
-                                  color: QKColors.brownLight,
-                                  fontSize: 11,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                            ),
-                            const Expanded(child: Divider()),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        _RegisterButton(onTap: () {}),
-                      ],
-                    ),
-                  ),
-                ),
+                child: _buildLoginForm(),
               ),
               const SizedBox(height: 30),
             ],
