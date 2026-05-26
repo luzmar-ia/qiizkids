@@ -9,6 +9,7 @@ import '../widgets/avatar_pato.dart';
 import 'alumno/alumno_dashboard.dart';
 import 'profesor/profesor_dashboard.dart';
 import 'signup_screen.dart';
+import '../widgets/responsive_wrapper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -119,9 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ResponsiveWrapper(
       backgroundColor: const Color(0xFFF5F0E8),
-      body: SafeArea(
+      child: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [

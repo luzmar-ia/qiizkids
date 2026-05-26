@@ -9,6 +9,7 @@ import '../widgets/clay_button.dart';
 import '../widgets/mision_card.dart';
 import '../widgets/match_draw_lines.dart';
 import '../widgets/avatar_pato.dart';
+import '../widgets/responsive_wrapper.dart';
 
 /// Pantalla principal de quiz interactivo.
 class QuizScreen extends StatefulWidget {
@@ -110,9 +111,9 @@ class _QuizScreenState extends State<QuizScreen>
   Widget build(BuildContext context) {
     if (_finished) return _ResultScreen(mision: _mision, correct: _correctCount, total: _preguntas.length);
     if (_preguntas.isEmpty) {
-      return Scaffold(
+      return ResponsiveWrapper(
         appBar: _buildAppBar(),
-        body: Center(
+        child: Center(
           child: Text(
             'Esta misión aún no tiene preguntas.',
             style: GoogleFonts.nunito(color: QKColors.brownLight),
@@ -132,11 +133,11 @@ class _QuizScreenState extends State<QuizScreen>
         if (didPop) return;
         _saveProgressAndExit();
       },
-      child: Scaffold(
+      child: ResponsiveWrapper(
         backgroundColor: QKColors.cream,
         appBar: _buildAppBar(),
-      body: SafeArea(
-        child: Padding(
+        child: SafeArea(
+          child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
@@ -483,9 +484,9 @@ class _ResultScreen extends StatelessWidget {
     final isPerfect = pct == 100;
     final emoji = pct >= 80 ? '🏆' : pct >= 60 ? '⭐' : '📚';
 
-    return Scaffold(
+    return ResponsiveWrapper(
       backgroundColor: QKColors.cream,
-      body: SafeArea(
+      child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(

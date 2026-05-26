@@ -9,6 +9,7 @@ import 'en_proceso_tab.dart';
 import 'completadas_tab.dart';
 import 'tienda_tab.dart';
 import '../../widgets/avatar_pato.dart';
+import '../../widgets/responsive_wrapper.dart';
 
 class AlumnoDashboard extends StatefulWidget {
   const AlumnoDashboard({super.key});
@@ -46,7 +47,7 @@ class _AlumnoDashboardState extends State<AlumnoDashboard> {
     final state = context.watch<AppState>();
     final alumno = state.currentAlumno;
 
-    return Scaffold(
+    return ResponsiveWrapper(
       backgroundColor: QKColors.cream,
       appBar: AppBar(
         backgroundColor: QKColors.cream,
@@ -96,7 +97,6 @@ class _AlumnoDashboardState extends State<AlumnoDashboard> {
           ),
         ],
       ),
-      body: IndexedStack(index: _currentIndex, children: _tabs),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: QKColors.white,
@@ -121,6 +121,7 @@ class _AlumnoDashboardState extends State<AlumnoDashboard> {
           ),
         ),
       ),
+      child: IndexedStack(index: _currentIndex, children: _tabs),
     );
   }
 

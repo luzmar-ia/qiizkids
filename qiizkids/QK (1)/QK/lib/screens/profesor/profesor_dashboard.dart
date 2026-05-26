@@ -8,6 +8,7 @@ import 'configurar_reto_screen.dart';
 import 'agregar_materia_screen.dart';
 import 'ranking_screen.dart';
 import 'estadisticas_screen.dart';
+import '../../widgets/responsive_wrapper.dart';
 
 class ProfesorDashboard extends StatelessWidget {
   const ProfesorDashboard({super.key});
@@ -16,9 +17,9 @@ class ProfesorDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
 
-    return Scaffold(
+    return ResponsiveWrapper(
       backgroundColor: QKColors.cream,
-      body: CustomScrollView(
+      child: CustomScrollView(
         slivers: [
           // ── App bar ──────────────────────────────────────────────────
           SliverAppBar(

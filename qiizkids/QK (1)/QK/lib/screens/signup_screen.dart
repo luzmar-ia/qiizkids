@@ -8,6 +8,7 @@ import '../widgets/clay_button.dart';
 import '../widgets/avatar_pato.dart';
 import 'alumno/alumno_dashboard.dart';
 import 'profesor/profesor_dashboard.dart';
+import '../widgets/responsive_wrapper.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -99,7 +100,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ResponsiveWrapper(
       backgroundColor: const Color(0xFFF5F0E8),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -109,7 +110,7 @@ class _SignupScreenState extends State<SignupScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
+      child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Form(
