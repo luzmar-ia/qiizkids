@@ -143,33 +143,67 @@ class PendientesTab extends StatelessWidget {
           ),
 
         // ── Mission List ───────────────────────────────────────────────
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final mision = misiones[index];
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: MisionPendienteCard(
-                  mision: mision,
-                  onBegin: () {
-                    state.addMisionEnProceso(mision);
-                    final mep = state.misionesEnProceso.last;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => QuizScreen(mep: mep),
-                      ),
-                    ).then((_) {
-                      state.forzarUpdate();
-                    });
-                  },
-                ),
-              );
-            },
-            childCount: misiones.length,
+        if (MediaQuery.of(context).size.width > 650)
+          SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 12,
+              childAspectRatio: 2.6,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final mision = misiones[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: MisionPendienteCard(
+                    mision: mision,
+                    onBegin: () {
+                      state.addMisionEnProceso(mision);
+                      final mep = state.misionesEnProceso.last;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuizScreen(mep: mep),
+                        ),
+                      ).then((_) {
+                        state.forzarUpdate();
+                      });
+                    },
+                  ),
+                );
+              },
+              childCount: misiones.length,
+            ),
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final mision = misiones[index];
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: MisionPendienteCard(
+                    mision: mision,
+                    onBegin: () {
+                      state.addMisionEnProceso(mision);
+                      final mep = state.misionesEnProceso.last;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuizScreen(mep: mep),
+                        ),
+                      ).then((_) {
+                        state.forzarUpdate();
+                      });
+                    },
+                  ),
+                );
+              },
+              childCount: misiones.length,
+            ),
           ),
-        ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );

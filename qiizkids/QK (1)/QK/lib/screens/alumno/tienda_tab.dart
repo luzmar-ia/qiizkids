@@ -50,16 +50,17 @@ class _TiendaTabState extends State<TiendaTab>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // ── Dressing Room ─────────────────────────────────────────────
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Consumer<AppState>(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth > 650;
+
+        // Widget del Vestidor (Closet de Cuack)
+        Widget buildDressingRoom({required double height}) {
+          return Consumer<AppState>(
             builder: (context, state, child) {
               final fondo = state.currentAlumno?.fondoActivo ?? '🌲';
               return Container(
-                height: 230,
+                height: height,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: QKShadow.card,
@@ -105,22 +106,22 @@ class _TiendaTabState extends State<TiendaTab>
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 // Pato grande flotante y sin fondo/bordes
-                                const AvatarPato(size: 110, transparentBg: true),
-                                const SizedBox(width: 8),
+                                AvatarPato(size: isWide ? 100 : 110, transparentBg: true),
+                                const SizedBox(width: 4),
                                 // Bocadillo de diálogo
                                 CustomPaint(
                                   painter: _BubbleSpeechPainter(),
                                   child: Container(
                                     margin: const EdgeInsets.only(left: 12),
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 10),
+                                        horizontal: 12, vertical: 8),
                                     child: Text(
                                       _selectedOutfit >= 0
                                           ? '¡Me veo increíble! 😎'
                                           : '¡Quiero verme\ncomo un héroe\nhoy!',
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.nunito(
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w800,
                                         color: QKColors.brown,
                                       ),
@@ -135,7 +136,7 @@ class _TiendaTabState extends State<TiendaTab>
                               children: [
                                 Expanded(
                                   child: _TiendaButton(
-                                    label: 'Reiniciar Look',
+                                    label: isWide ? 'Reiniciar' : 'Reiniciar Look',
                                     color: QKColors.creamDark,
                                     textColor: QKColors.brownLight,
                                     onTap: () {
@@ -144,10 +145,10 @@ class _TiendaTabState extends State<TiendaTab>
                                     },
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: _TiendaButton(
-                                    label: 'Guardar Atuendo',
+                                    label: isWide ? 'Guardar' : 'Guardar Atuendo',
                                     color: QKColors.mintDark,
                                     textColor: QKColors.white,
                                     onTap: () {
@@ -174,77 +175,111 @@ class _TiendaTabState extends State<TiendaTab>
                 ),
               );
             },
-          ),
-        ),
+          );
+        }
 
-        // ── Tab Bar ───────────────────────────────────────────────────
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // Widget de los Tabs y la Rejilla de Ropa/Fondos
+        Widget buildTabsAndGrid() {
+          return Column(
             children: [
-              Text(
-                'Accesorios Geniales',
-                style: GoogleFonts.nunito(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: QKColors.brown,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Accesorios Geniales',
+                      style: GoogleFonts.nunito(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: QKColors.brown,
+                      ),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: QKColors.creamDark,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: TabBar(
+                        controller: _tabCtrl,
+                        onTap: (_) => setState(() {}),
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.center,
+                        indicator: BoxDecoration(
+                          color: QKColors.mint,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        labelColor: QKColors.white,
+                        unselectedLabelColor: QKColors.brownLight,
+                        labelStyle: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w700, fontSize: 12),
+                        unselectedLabelStyle:
+                            GoogleFonts.nunito(fontSize: 12),
+                        dividerColor: Colors.transparent,
+                        padding: const EdgeInsets.all(4),
+                        tabs: const [
+                          Tab(text: 'Ropa'),
+                          Tab(text: 'Fondos'),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: QKColors.creamDark,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: TabBar(
+              Expanded(
+                child: TabBarView(
                   controller: _tabCtrl,
-                  onTap: (_) => setState(() {}),
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.center,
-                  indicator: BoxDecoration(
-                    color: QKColors.mint,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelColor: QKColors.white,
-                  unselectedLabelColor: QKColors.brownLight,
-                  labelStyle: GoogleFonts.nunito(
-                      fontWeight: FontWeight.w700, fontSize: 12),
-                  unselectedLabelStyle:
-                      GoogleFonts.nunito(fontSize: 12),
-                  dividerColor: Colors.transparent,
-                  padding: const EdgeInsets.all(4),
-                  tabs: const [
-                    Tab(text: 'Ropa'),
-                    Tab(text: 'Fondos'),
+                  children: [
+                    _ItemsGrid(
+                      items: _ropa,
+                      selectedIndex: _selectedOutfit,
+                      onSelect: (i) => setState(() => _selectedOutfit = i),
+                      isRopa: true,
+                    ),
+                    _ItemsGrid(
+                      items: _fondos,
+                      selectedIndex: _selectedOutfit,
+                      onSelect: (i) => setState(() => _selectedOutfit = i),
+                      isRopa: false,
+                    ),
                   ],
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        }
 
-        // ── Items Grid ────────────────────────────────────────────────
-        Expanded(
-          child: TabBarView(
-            controller: _tabCtrl,
+        if (isWide) {
+          // Vista Web / Escritorio (Dos columnas)
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _ItemsGrid(
-                items: _ropa,
-                selectedIndex: _selectedOutfit,
-                onSelect: (i) => setState(() => _selectedOutfit = i),
-                isRopa: true,
+              Container(
+                width: 320,
+                padding: const EdgeInsets.all(16),
+                child: buildDressingRoom(height: double.infinity),
               ),
-              _ItemsGrid(
-                items: _fondos,
-                selectedIndex: _selectedOutfit,
-                onSelect: (i) => setState(() => _selectedOutfit = i),
-                isRopa: false,
+              Expanded(
+                child: buildTabsAndGrid(),
               ),
             ],
-          ),
-        ),
-      ],
+          );
+        } else {
+          // Vista Móvil (Vertical)
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: buildDressingRoom(height: 230),
+              ),
+              Expanded(
+                child: buildTabsAndGrid(),
+              ),
+            ],
+          );
+        }
+      },
     );
   }
 }
@@ -264,23 +299,33 @@ class _ItemsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.85,
-      ),
-      itemCount: items.length,
-      itemBuilder: (_, i) {
-        final item = items[i];
-        final isSelected = selectedIndex == i;
-        return _ShopCard(
-          item: item,
-          isSelected: isSelected,
-          isRopa: isRopa,
-          onTap: () => onSelect(i),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        int cols = 2;
+        if (constraints.maxWidth > 550) {
+          cols = 4;
+        } else if (constraints.maxWidth > 350) {
+          cols = 3;
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.all(16),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.85,
+          ),
+          itemCount: items.length,
+          itemBuilder: (_, i) {
+            final item = items[i];
+            final isSelected = selectedIndex == i;
+            return _ShopCard(
+              item: item,
+              isSelected: isSelected,
+              isRopa: isRopa,
+              onTap: () => onSelect(i),
+            );
+          },
         );
       },
     );

@@ -77,31 +77,63 @@ class EnProcesoTab extends StatelessWidget {
           ),
 
         // ── List ──────────────────────────────────────────────────────
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, i) {
-              final mep = misiones[i];
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: MisionEnProcesoCard(
-                  mep: mep,
-                  onContinuar: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => QuizScreen(mep: mep),
-                      ),
-                    ).then((_) {
-                      state.forzarUpdate();
-                    });
-                  },
-                ),
-              );
-            },
-            childCount: misiones.length,
+        if (MediaQuery.of(context).size.width > 650)
+          SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 12,
+              childAspectRatio: 2.6,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final mep = misiones[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: MisionEnProcesoCard(
+                    mep: mep,
+                    onContinuar: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuizScreen(mep: mep),
+                        ),
+                      ).then((_) {
+                        state.forzarUpdate();
+                      });
+                    },
+                  ),
+                );
+              },
+              childCount: misiones.length,
+            ),
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final mep = misiones[i];
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: MisionEnProcesoCard(
+                    mep: mep,
+                    onContinuar: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuizScreen(mep: mep),
+                        ),
+                      ).then((_) {
+                        state.forzarUpdate();
+                      });
+                    },
+                  ),
+                );
+              },
+              childCount: misiones.length,
+            ),
           ),
-        ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );

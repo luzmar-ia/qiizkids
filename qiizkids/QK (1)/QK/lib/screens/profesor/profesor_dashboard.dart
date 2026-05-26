@@ -178,12 +178,11 @@ class ProfesorDashboard extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverGrid(
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: MediaQuery.of(context).size.width > 650 ? 4 : 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.05,
+                childAspectRatio: MediaQuery.of(context).size.width > 650 ? 1.3 : 1.05,
               ),
               delegate: SliverChildListDelegate([
                 _ActionCard(
@@ -249,22 +248,43 @@ class ProfesorDashboard extends StatelessWidget {
             ),
           ),
 
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                final m = state.misionesPendientes[
-                    (state.misionesPendientes.length - 1 - i)
-                        .clamp(0, state.misionesPendientes.length - 1)];
-                return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: _MiniMisionTile(mision: m),
-                );
-              },
-              childCount:
-                  state.misionesPendientes.length.clamp(0, 3),
+          if (MediaQuery.of(context).size.width > 650)
+            SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 12,
+                childAspectRatio: 3.8,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, i) {
+                  final m = state.misionesPendientes[
+                      (state.misionesPendientes.length - 1 - i)
+                          .clamp(0, state.misionesPendientes.length - 1)];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: _MiniMisionTile(mision: m),
+                  );
+                },
+                childCount: state.misionesPendientes.length.clamp(0, 3),
+              ),
+            )
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, i) {
+                  final m = state.misionesPendientes[
+                      (state.misionesPendientes.length - 1 - i)
+                          .clamp(0, state.misionesPendientes.length - 1)];
+                  return Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    child: _MiniMisionTile(mision: m),
+                  );
+                },
+                childCount: state.misionesPendientes.length.clamp(0, 3),
+              ),
             ),
-          ),
 
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],

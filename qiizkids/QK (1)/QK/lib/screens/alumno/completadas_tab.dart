@@ -59,25 +59,30 @@ class CompletadasTab extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 2.2,
-              children: [
-                _StatCell(label: 'Misiones', value: '$total'),
-                _StatCell(label: 'Puntos', value: '$puntos'),
-                _StatCell(
-                    label: 'Precisión',
-                    value: '${_avgScore(completadas)}%',
-                    valueColor: QKColors.mint),
-                _StatCell(
-                    label: 'Racha',
-                    value: '$racha',
-                    valueColor: QKColors.history),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth > 650;
+                return GridView.count(
+                  crossAxisCount: isWide ? 4 : 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: isWide ? 2.5 : 2.2,
+                  children: [
+                    _StatCell(label: 'Misiones', value: '$total'),
+                    _StatCell(label: 'Puntos', value: '$puntos'),
+                    _StatCell(
+                        label: 'Precisión',
+                        value: '${_avgScore(completadas)}%',
+                        valueColor: QKColors.mint),
+                    _StatCell(
+                        label: 'Racha',
+                        value: '$racha',
+                        valueColor: QKColors.history),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -113,19 +118,39 @@ class CompletadasTab extends StatelessWidget {
             ),
           ),
 
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, i) {
-              final mc = completadas[i];
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: _CompletadaCard(mc: mc),
-              );
-            },
-            childCount: completadas.length,
+        if (MediaQuery.of(context).size.width > 650)
+          SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 12,
+              childAspectRatio: 4.0,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final mc = completadas[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: _CompletadaCard(mc: mc),
+                );
+              },
+              childCount: completadas.length,
+            ),
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final mc = completadas[i];
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: _CompletadaCard(mc: mc),
+                );
+              },
+              childCount: completadas.length,
+            ),
           ),
-        ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );

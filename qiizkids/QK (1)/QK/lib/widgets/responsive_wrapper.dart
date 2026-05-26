@@ -20,9 +20,9 @@ class ResponsiveWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isDesktop = size.width > 650;
+    final isUltraWide = size.width > 1200;
 
-    if (!isDesktop) {
+    if (!isUltraWide) {
       return Scaffold(
         backgroundColor: backgroundColor ?? QKColors.cream,
         appBar: appBar,
@@ -33,63 +33,29 @@ class ResponsiveWrapper extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: QKColors.creamDark, // Fondo exterior de la pantalla de escritorio
-      body: Stack(
-        children: [
-          // Decoración opcional para el fondo exterior
-          Positioned(
-            left: 50,
-            top: 100,
-            child: Opacity(
-              opacity: 0.05,
-              child: Text(
-                'QuizKidz 🦆',
-                style: TextStyle(
-                  fontSize: 72,
-                  fontWeight: FontWeight.w900,
-                  color: QKColors.brown,
-                ),
+      backgroundColor: QKColors.creamDark, // Fondo exterior en monitores ultra anchos
+      body: Center(
+        child: Container(
+          width: 1200, // Ancho máximo ultra-premium
+          height: double.infinity,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? QKColors.cream,
+            boxShadow: [
+              BoxShadow(
+                color: QKColors.brownDark.withValues(alpha: 0.15),
+                blurRadius: 30,
+                offset: const Offset(0, 10),
               ),
-            ),
+            ],
           ),
-          Positioned(
-            right: 80,
-            bottom: 120,
-            child: Opacity(
-              opacity: 0.05,
-              child: Text(
-                '🧠✨🏆',
-                style: TextStyle(
-                  fontSize: 96,
-                  color: QKColors.brown,
-                ),
-              ),
-            ),
+          child: Scaffold(
+            backgroundColor: backgroundColor ?? QKColors.cream,
+            appBar: appBar,
+            body: child,
+            bottomNavigationBar: bottomNavigationBar,
+            floatingActionButton: floatingActionButton,
           ),
-          Center(
-            child: Container(
-              width: 550, // Ancho ideal para visualización móvil/tablet en escritorio
-              height: double.infinity,
-              decoration: BoxDecoration(
-                color: backgroundColor ?? QKColors.cream,
-                boxShadow: [
-                  BoxShadow(
-                    color: QKColors.brownDark.withValues(alpha: 0.15),
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Scaffold(
-                backgroundColor: backgroundColor ?? QKColors.cream,
-                appBar: appBar,
-                body: child,
-                bottomNavigationBar: bottomNavigationBar,
-                floatingActionButton: floatingActionButton,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
