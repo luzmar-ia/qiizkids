@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+__MACOSX/
+
+# Flutter/Dart
+**/build/
+**/.dart_tool/
+**/.packages
+**/.pub/
+**/pubspec.lock
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Miscellaneous
+*.log
